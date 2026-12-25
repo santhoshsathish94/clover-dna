@@ -1,0 +1,68 @@
+{
+  "created_utc": "2026-12-25T05:37:51+00:00",
+  "hg38_chr22_bp": 50818468,
+  "pantro6_chr22_bp": 33698415,
+  "results": {
+    "cpg_snps_in_lt5pct": 749,
+    "cpg_ti_tv_in_lt5pct": 3.8954,
+    "divergence_buckets": {
+      "0-2%": {
+        "raw_2bit_bpb": 2.0,
+        "sub_varint_bpb": 0.1348,
+        "windows": 908,
+        "winner": "SUB_VARINT",
+        "xor_prefix_bpb": 1.0134
+      },
+      "10-20%": {
+        "raw_2bit_bpb": 2.0,
+        "sub_varint_bpb": 1.2567,
+        "windows": 323,
+        "winner": "XOR",
+        "xor_prefix_bpb": 1.2276
+      },
+      "2-5%": {
+        "raw_2bit_bpb": 2.0,
+        "sub_varint_bpb": 0.3291,
+        "windows": 250,
+        "winner": "SUB_VARINT",
+        "xor_prefix_bpb": 1.0421
+      },
+      "20-35%": {
+        "raw_2bit_bpb": 2.0,
+        "sub_varint_bpb": 2.3532,
+        "windows": 1094,
+        "winner": "XOR",
+        "xor_prefix_bpb": 1.4503
+      },
+      "5-10%": {
+        "raw_2bit_bpb": 2.0,
+        "sub_varint_bpb": 0.6472,
+        "windows": 196,
+        "winner": "SUB_VARINT",
+        "xor_prefix_bpb": 1.1073
+      }
+    },
+    "gc_cpg_promoter_proxy_conservation": {
+      "mean_match_bg": 0.85292,
+      "mean_match_proxy": 0.89938,
+      "n_bg_windows": 2609,
+      "n_proxy_windows": 162,
+      "note": "Sequence-defined GC>=58% & CpG>=8 proxy (not ChIP-seq enhancer annotation), 2000 circular shifts",
+      "obs_diff": 0.04646,
+      "p_empirical_2sided": 0.0005,
+      "z_score": 4.195
+    },
+    "homology_frac": 0.0425,
+    "mean_divergence": 0.14437,
+    "n_homologous_windows": 2771,
+    "n_windows_sampled": 65269,
+    "pooled_sub_bpb": 1.1952,
+    "pooled_xor_bpb": 1.2201,
+    "ti_tv_ratio": 0.9063,
+    "total_snps": 102410,
+    "win_bp": 256,
+    "win_sub_wins": 1505,
+    "win_xor_wins": 1266
+  },
+  "schema": "cycle22_pantro6_chr22_v1"
+}

@@ -1,0 +1,24 @@
+cff-version: 1.2.0
+title: "clover-dna: Lossless Strand-Delta & GPU Genome Compression Benchmarks"
+message: "If you use clover-dna code or benchmark findings, please cite this repository."
+type: software
+authors:
+  - name: "Santhosh N"
+repository-code: "https://github.com/santhoshsathish94/clover-dna"
+url: "https://github.com/santhoshsathish94/clover-dna"
+license: MIT
+keywords:
+  - bioinformatics
+  - genome compression
+  - pangenomics
+  - T2T
+  - CUDA
+  - C11
+  - 2-bit DNA
+abstract: >-
+  Zero-dependency C11 + optional CUDA reference/graph DNA compressor and honest
+  benchmark suite comparing strand-aware indel-snapped delta compression against
+  AGC v3.2.5 across GRCh38, T2T-CHM13v2.0, T2T-HG002v1.1 (maternal & paternal),
+  and panTro6 chr22. Includes exact SHA-256 verification, Ti/Tv alignment sanity
+  audits, leave-half-out trinucleotide entropy ceilings, and a single-chromosome
+  150 bp read-mapping GPU benchmark.

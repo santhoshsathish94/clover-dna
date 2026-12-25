@@ -1,0 +1,238 @@
+{
+  "archive": "hs1_v5_z19.f3c2",
+  "chroms": [
+    {
+      "actual_bpb_on_ref": 0.05053,
+      "chrom": "chr1",
+      "cpg_frac_of_snps": 0.137,
+      "cpg_snps": 41712,
+      "cpg_ti_tv": 3.4521,
+      "f3c2_comp_bytes": 1572405,
+      "f3c2_raw_bytes": 2202702,
+      "n_ops": {
+        "fwd": 78046,
+        "lit": 16219,
+        "lit_bp": 1502756,
+        "rc": 12451
+      },
+      "n_unique_snps": 304377,
+      "non_cpg_ti_tv": 1.4456,
+      "ref_len": 248956422,
+      "residual_entropy": {
+        "delta_gap_H0_bits_per_diff": 6.3523,
+        "diff_z2_H0_bits_per_diff": 1.3441,
+        "diff_z2_H_cond_prevbase_bits_per_diff": 1.3347,
+        "literal_packed_bpb": 1.9094
+      },
+      "ti": 187603,
+      "ti_tv_ratio": 1.6065,
+      "tv": 116774,
+      "z2_diff_counts": {
+        "1": 57200,
+        "2": 187603,
+        "3": 59574
+      }
+    },
+    {
+      "actual_bpb_on_ref": 0.1386,
+      "chrom": "chr9",
+      "cpg_frac_of_snps": 0.1332,
+      "cpg_snps": 21876,
+      "cpg_ti_tv": 3.4782,
+      "f3c2_comp_bytes": 2397609,
+      "f3c2_raw_bytes": 7494845,
+      "n_ops": {
+        "fwd": 101860,
+        "lit": 116065,
+        "lit_bp": 19764518,
+        "rc": 55619
+      },
+      "n_unique_snps": 164175,
+      "non_cpg_ti_tv": 1.5854,
+      "ref_len": 138394717,
+      "residual_entropy": {
+        "delta_gap_H0_bits_per_diff": 5.0253,
+        "diff_z2_H0_bits_per_diff": 1.3117,
+        "diff_z2_H_cond_prevbase_bits_per_diff": 1.3045,
+        "literal_packed_bpb": 1.5513
+      },
+      "ti": 104250,
+      "ti_tv_ratio": 1.7397,
+      "tv": 59925,
+      "z2_diff_counts": {
+        "1": 29552,
+        "2": 104250,
+        "3": 30373
+      }
+    },
+    {
+      "actual_bpb_on_ref": 0.1115,
+      "chrom": "chr13",
+      "cpg_frac_of_snps": 0.1147,
+      "cpg_snps": 20380,
+      "cpg_ti_tv": 3.7987,
+      "f3c2_comp_bytes": 1593883,
+      "f3c2_raw_bytes": 4280909,
+      "n_ops": {
+        "fwd": 31186,
+        "lit": 13951,
+        "lit_bp": 14263638,
+        "rc": 8806
+      },
+      "n_unique_snps": 177627,
+      "non_cpg_ti_tv": 1.5117,
+      "ref_len": 114364328,
+      "residual_entropy": {
+        "delta_gap_H0_bits_per_diff": 5.7151,
+        "diff_z2_H0_bits_per_diff": 1.3318,
+        "diff_z2_H_cond_prevbase_bits_per_diff": 1.3255,
+        "literal_packed_bpb": 1.8488
+      },
+      "ti": 110774,
+      "ti_tv_ratio": 1.657,
+      "tv": 66853,
+      "z2_diff_counts": {
+        "1": 33589,
+        "2": 110774,
+        "3": 33264
+      }
+    },
+    {
+      "actual_bpb_on_ref": 0.10272,
+      "chrom": "chr15",
+      "cpg_frac_of_snps": 0.1166,
+      "cpg_snps": 17181,
+      "cpg_ti_tv": 3.621,
+      "f3c2_comp_bytes": 1309547,
+      "f3c2_raw_bytes": 4236780,
+      "n_ops": {
+        "fwd": 26581,
+        "lit": 16845,
+        "lit_bp": 14347257,
+        "rc": 11694
+      },
+      "n_unique_snps": 147346,
+      "non_cpg_ti_tv": 1.4285,
+      "ref_len": 101991189,
+      "residual_entropy": {
+        "delta_gap_H0_bits_per_diff": 5.4902,
+        "diff_z2_H0_bits_per_diff": 1.3531,
+        "diff_z2_H_cond_prevbase_bits_per_diff": 1.3464,
+        "literal_packed_bpb": 1.7693
+      },
+      "ti": 90029,
+      "ti_tv_ratio": 1.5707,
+      "tv": 57317,
+      "z2_diff_counts": {
+        "1": 28285,
+        "2": 90029,
+        "3": 29032
+      }
+    },
+    {
+      "actual_bpb_on_ref": 0.21921,
+      "chrom": "chr22",
+      "cpg_frac_of_snps": 0.1044,
+      "cpg_snps": 18015,
+      "cpg_ti_tv": 2.7015,
+      "f3c2_comp_bytes": 1392463,
+      "f3c2_raw_bytes": 2624594,
+      "n_ops": {
+        "fwd": 28470,
+        "lit": 25744,
+        "lit_bp": 6817958,
+        "rc": 15758
+      },
+      "n_unique_snps": 172477,
+      "non_cpg_ti_tv": 1.1682,
+      "ref_len": 50818468,
+      "residual_entropy": {
+        "delta_gap_H0_bits_per_diff": 5.7663,
+        "diff_z2_H0_bits_per_diff": 1.4311,
+        "diff_z2_H_cond_prevbase_bits_per_diff": 1.4262,
+        "literal_packed_bpb": 1.9151
+      },
+      "ti": 96371,
+      "ti_tv_ratio": 1.2663,
+      "tv": 76106,
+      "z2_diff_counts": {
+        "1": 37194,
+        "2": 96371,
+        "3": 38912
+      }
+    },
+    {
+      "actual_bpb_on_ref": 0.02352,
+      "chrom": "chrX",
+      "cpg_frac_of_snps": 0.1289,
+      "cpg_snps": 14760,
+      "cpg_ti_tv": 3.5234,
+      "f3c2_comp_bytes": 458834,
+      "f3c2_raw_bytes": 553807,
+      "n_ops": {
+        "fwd": 27454,
+        "lit": 4552,
+        "lit_bp": 225417,
+        "rc": 1541
+      },
+      "n_unique_snps": 114510,
+      "non_cpg_ti_tv": 1.5722,
+      "ref_len": 156040895,
+      "residual_entropy": {
+        "delta_gap_H0_bits_per_diff": 5.522,
+        "diff_z2_H0_bits_per_diff": 1.3156,
+        "diff_z2_H_cond_prevbase_bits_per_diff": 1.3076,
+        "literal_packed_bpb": 1.6679
+      },
+      "ti": 72467,
+      "ti_tv_ratio": 1.7236,
+      "tv": 42043,
+      "z2_diff_counts": {
+        "1": 20689,
+        "2": 72467,
+        "3": 21354
+      }
+    },
+    {
+      "actual_bpb_on_ref": 0.08986,
+      "chrom": "chrY",
+      "cpg_frac_of_snps": 0.0975,
+      "cpg_snps": 5574,
+      "cpg_ti_tv": 1.6022,
+      "f3c2_comp_bytes": 642839,
+      "f3c2_raw_bytes": 4350948,
+      "n_ops": {
+        "fwd": 27381,
+        "lit": 11364,
+        "lit_bp": 14115850,
+        "rc": 3871
+      },
+      "n_unique_snps": 57180,
+      "non_cpg_ti_tv": 0.8104,
+      "ref_len": 57227415,
+      "residual_entropy": {
+        "delta_gap_H0_bits_per_diff": 6.6456,
+        "diff_z2_H0_bits_per_diff": 1.5277,
+        "diff_z2_H_cond_prevbase_bits_per_diff": 1.5154,
+        "literal_packed_bpb": 1.6847
+      },
+      "ti": 26532,
+      "ti_tv_ratio": 0.8657,
+      "tv": 30648,
+      "z2_diff_counts": {
+        "1": 13664,
+        "2": 26532,
+        "3": 16984
+      }
+    }
+  ],
+  "created_utc": "2026-12-25T05:38:44+00:00",
+  "pooled": {
+    "cpg_frac_of_snps": 0.1226,
+    "n_unique_snps": 1137692,
+    "ti": 688026,
+    "ti_tv_ratio": 1.5301,
+    "tv": 449666
+  },
+  "schema": "cycle20_21_vcf_titv_residual_v1"
+}

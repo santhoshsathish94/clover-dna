@@ -1,0 +1,28 @@
+# Compiled binaries
+bin/
+*.o
+*.so
+*.out
+
+# Local genomes & large generated archives
+genomes/
+*.2bit
+*.fa
+*.fa.gz
+*.fna
+*.fastq
+*.agc
+*.cdna
+*.cdnam
+*.f3c2
+*.f3m1
+*.vcf
+*.zst
+*.xz
+
+# Python / OS / editor noise
+__pycache__/
+*.pyc
+.pytest_cache/
+.DS_Store
+Thumbs.db

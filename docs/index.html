@@ -1,0 +1,190 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Clover 2-Bit DNA Graph Explorer — Cycles 8–15</title>
+<style>
+  :root {
+    --bg: #faf8f2; --card: #ffffff; --ink: #132018; --muted: #4b5d52;
+    --line: #dce3d8; --green: #1b5e46; --green-soft: #e6f0eb;
+    --gold: #c89423; --gold-soft: #f9f0d8; --sage: #5c8a72; --clay: #b35f42;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: ui-sans-serif, -apple-system, "Segoe UI", Roboto, sans-serif; background: var(--bg); color: var(--ink); }
+  .wrap { max-width: 1180px; margin: 0 auto; padding: 24px 20px 48px; }
+  header { display: flex; align-items: center; gap: 14px; border-bottom: 1px solid var(--line); padding-bottom: 16px; margin-bottom: 20px; }
+  h1 { font-size: 22px; margin: 0; letter-spacing: -0.02em; }
+  .sub { font-size: 13px; color: var(--muted); margin: 3px 0 0; }
+  .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(195px, 1fr)); gap: 12px; margin-bottom: 18px; }
+  .kpi { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px; }
+  .kpi .lbl { font-size: 11px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); }
+  .kpi .val { font-size: 24px; font-weight: 700; color: var(--green); margin: 4px 0 2px; }
+  .kpi .note { font-size: 12px; color: var(--muted); }
+  .tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
+  .tab { border: 1px solid var(--line); background: var(--card); color: var(--ink); padding: 8px 14px; border-radius: 999px; font-size: 13px; font-weight: 600; cursor: pointer; }
+  .tab.active { background: var(--green); color: #fff; border-color: var(--green); }
+  .panel { display: none; background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 18px 20px; }
+  .panel.active { display: block; }
+  h2 { font-size: 16px; margin: 0 0 6px; }
+  .lead { font-size: 13px; color: var(--muted); margin: 0 0 14px; line-height: 1.45; }
+  table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+  th, td { padding: 8px 10px; border-bottom: 1px solid var(--line); text-align: left; }
+  th { font-size: 11px; text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted); }
+  .num { text-align: right; font-variant-numeric: tabular-nums; }
+  .bar-bg { background: #edf0ea; border-radius: 6px; height: 14px; overflow: hidden; display: flex; width: 100%; min-width: 140px; }
+  .seg-fwd { background: #1b5e46; height: 100%; }
+  .seg-rc { background: #5c8a72; height: 100%; }
+  .seg-self { background: #c89423; height: 100%; }
+  .seg-unm { background: #b35f42; height: 100%; }
+  .seg-sub { background: #1b5e46; height: 100%; }
+  .seg-xor { background: #c89423; height: 100%; }
+  .seg-lit { background: #d2d7ce; height: 100%; }
+  .pill { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 600; }
+  .pill-win { background: var(--green-soft); color: var(--green); }
+  .pill-gold { background: var(--gold-soft); color: #875f0c; }
+  .legend { display: flex; flex-wrap: wrap; gap: 14px; font-size: 12px; color: var(--muted); margin-bottom: 10px; }
+  .dot { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 5px; vertical-align: middle; }
+  .caveat { background: #f7f3e8; border-left: 3px solid var(--gold); padding: 10px 14px; border-radius: 6px; font-size: 12.5px; margin-top: 14px; line-height: 1.45; }
+  footer { margin-top: 18px; font-size: 12px; color: var(--muted); text-align: center; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <svg width="38" height="38" viewBox="0 0 64 64" aria-hidden="true">
+      <circle cx="32" cy="18" r="10" fill="#c89423"/>
+      <circle cx="45" cy="28" r="10" fill="#c89423"/>
+      <circle cx="40" cy="43" r="10" fill="#c89423"/>
+      <circle cx="24" cy="43" r="10" fill="#c89423"/>
+      <circle cx="19" cy="28" r="10" fill="#c89423"/>
+      <circle cx="32" cy="32" r="7" fill="#1b5e46"/>
+    </svg>
+    <div>
+      <h1>Clover 2-Bit DNA Graph Explorer</h1>
+      <div class="sub">Verified Lossless Results · Cycles 8–15 · GRCh38, T2T-CHM13v2.0, T2T-HG002v1.1 &amp; Cross-Species mtDNA</div>
+    </div>
+  </header>
+
+  <div class="kpis">
+    <div class="kpi"><div class="lbl">F3C1-v2 + xz -6 (hs1/hg38)</div><div class="val">27.71 MiB</div><div class="note">0.0746 bpb · 26.82× vs .2bit · SHA-256 OK</div></div>
+    <div class="kpi"><div class="lbl">vs AGC v3.2.5 (38.77 MiB)</div><div class="val">-28.5%</div><div class="note">Solid stream vs random-access archive (4.8× slower)</div></div>
+    <div class="kpi"><div class="lbl">chrY Dark Recovery (C12)</div><div class="val">17.46%</div><div class="note">Self-cov 0.21%→17.46% · literals -81.4%</div></div>
+    <div class="kpi"><div class="lbl">3-Human Shared Alt Sites</div><div class="val">44.8%</div><div class="note">1.12M sites · T2T hub saves 22.0% vs Star</div></div>
+  </div>
+
+  <div class="tabs">
+    <button class="tab active" data-t="bench">1. Head-to-Head vs AGC v3.2.5</button>
+    <button class="tab" data-t="p6">2. 3-Human Tree (+HG002)</button>
+    <button class="tab" data-t="c24">3. 24-Chrom F3C1-v2 Coverage</button>
+    <button class="tab" data-t="mt">4. Cross-Species CGM2-XOR</button>
+    <button class="tab" data-t="reg">5. Honest Nulls &amp; Credit</button>
+  </div>
+
+  <section id="p-bench" class="panel active">
+    <h2>Real Head-to-Head Compression Benchmark (GRCh38 → T2T-CHM13v2.0, 24/24 SHA-256 Exact)</h2>
+    <p class="lead">Every number measured from real executed binaries on the exact same canonical 3,117,275,501 bp genome (raw .2bit = 743.22 MiB).</p>
+    <table id="tbl-bench"></table>
+    <div class="caveat"><strong>Fairness Disclosures:</strong> AGC v3.2.5 is a multi-sample random-access archive storing contig names &amp; indexes and ran <strong>4.8× faster total</strong> (66.29 s vs 317.45 s). F3C1-v2 + zstd -19 / xz -6 compresses a single concatenated solid 24-chrom stream without per-chrom index or contig names. Raw byte-aligned F3C1-v2 (55.20 MiB) was <strong>+42.4% larger</strong> than AGC before entropy coding. No-ref zstd baselines compressed ASCII ACGTN (8 bits/bp).</div>
+  </section>
+
+  <section id="p-p6" class="panel">
+    <h2>3-Human Pangenome Tree (GRCh38 + T2T-CHM13v2.0 + T2T-HG002v1.1 maternal, 6 Diverse Chroms)</h2>
+    <p class="lead">Promoting a complete T2T genome to hub saves <strong>17.7%–22.0%</strong> vs Star (33.0% on acrocentric chr13!) by reusing sequence missing from GRCh38.</p>
+    <table id="tbl-p6"></table>
+    <div class="caveat"><strong>Honest Biology Note:</strong> HG002 v1.1 maternal carries 3.4–5.9 Mbp N-gaps on acrocentric rDNA arrays (chr13/14/15/21/22), explaining why Chain_hg002_hub (33.28 MiB) edged Chain_hs1_hub (35.10 MiB) slightly. Split_Root beat Star on 6/6 chromosomes (42.64 → 41.69 MiB).</div>
+  </section>
+
+  <section id="p-c24" class="panel">
+    <h2>24-Chromosome F3C1-v2 Coverage (Cycle 12: 55.20 MiB, 99.07% Covered, 24/24 Improved vs Cycle 10)</h2>
+    <div class="legend">
+      <span><span class="dot" style="background:#1b5e46"></span>hg38 fwd (94.35%)</span>
+      <span><span class="dot" style="background:#5c8a72"></span>hg38 RC (3.57%)</span>
+      <span><span class="dot" style="background:#c89423"></span>novel self-master (1.15%)</span>
+      <span><span class="dot" style="background:#b35f42"></span>unmapped literal (0.93%)</span>
+    </div>
+    <table id="tbl-c24"></table>
+  </section>
+
+  <section id="p-mt" class="panel">
+    <h2>Unseen Multi-Species mtDNA Phase Transition (CGM2-XOR, 10/10 Exact SHA-256)</h2>
+    <p class="lead">Spaced 12-of-18 seeds lifted Bos taurus homology to <strong>81.4%</strong> and Mus musculus to <strong>76.9%</strong>. Table-free Z₂² XOR coding (0=match, 10=transition, 110/111=transversion) drops total bytes to <strong>29,688 B (xz6 = 25,120 B, -6,076 B vs Cycle 10)</strong>.</p>
+    <div class="legend">
+      <span><span class="dot" style="background:#1b5e46"></span>COPY_SUB (sparse varint)</span>
+      <span><span class="dot" style="background:#c89423"></span>COPY_XOR (Z₂² transition-aware)</span>
+      <span><span class="dot" style="background:#d2d7ce"></span>OP_LITERAL</span>
+    </div>
+    <table id="tbl-mt"></table>
+  </section>
+
+  <section id="p-reg" class="panel">
+    <h2>Cycle 14 Non-Repeat Regulatory Conservation (Honest Null) &amp; Credit</h2>
+    <p class="lead">hg38 ↔ hs1 exact-match conservation across the 7 hg38 panel loci (2,000 circular shifts). Powered replication meta-analysis (k=3: myc8q24, sox9, gapdh): <strong>exact_match_frac z = +0.5098, p_holm = 1.0</strong>.</p>
+    <table id="tbl-reg"></table>
+    <div class="caveat"><strong>Prior Art Credit:</strong> Pangenome graphs (HPRC, Minigraph-Cactus, PGGB, vg/GBZ), FASTA compressors (AGC, MBGC, NAF, Spring, CRAM), spaced seeds (PatternHunter 2002, BLAST, LAST, Minimap2), and UCSC .2bit already exist. Our focused contribution is the quantified structural decomposition, MDL-gated fwd+rc HOR self-masters, table-free Z₂² XOR phase transition, and transparent head-to-head benchmark vs AGC v3.2.5.</div>
+  </section>
+
+  <section style="background:#ffffff;border:1px solid #d9d3c3;border-radius:14px;padding:18px 20px;margin:18px 0;">
+  <h2 style="margin:0 0 10px;color:#1b5e46;font-size:17px;">Cycles 19&ndash;22 &mdash; F3C4-GPU v5, 4-Genome F3M1, Read-Map &amp; panTro6 chr22</h2>
+  <p style="margin:0 0 12px;font-size:13px;color:#3d4d42;">Golden-Rule <code>Ti/Tv</code> sanity check exposed frame-shifted tile-edge overhangs (<code>0&ndash;7 bp: 0.676</code> vs <code>ULTRA_CLEAN: 2.108</code>). Lossless MDL edge-trim + exact-base indel snap (<code>f3c4_gpu_v5.c</code>, <strong>70/70 SHA-256 verified</strong>) removed <code>994,119</code> fake SNPs and slashed archive sizes by another <strong>15&ndash;19%</strong> with zero extra GPU time.</p>
+  <table style="width:100%;border-collapse:collapse;font-size:12.5px;margin-bottom:12px;">
+    <thead><tr style="border-bottom:2px solid #1b5e46;text-align:left;color:#132018;"><th style="padding:6px 8px;">Benchmark</th><th style="padding:6px 8px;">AGC v3.2.5</th><th style="padding:6px 8px;">F3C4-GPU v5</th><th style="padding:6px 8px;">Gain</th><th style="padding:6px 8px;">Warm Time</th></tr></thead>
+    <tbody>
+      <tr style="border-bottom:1px solid #ece7da;"><td style="padding:6px 8px;"><strong>hs1 vs hg38</strong> (24 chr, z19)</td><td style="padding:6px 8px;">38.77 MiB</td><td style="padding:6px 8px;"><strong>21.39 MiB</strong> (34.75&times;)</td><td style="padding:6px 8px;color:#1b5e46;"><strong>&minus;44.8%</strong></td><td style="padding:6px 8px;">8.67 s</td></tr>
+      <tr style="border-bottom:1px solid #ece7da;"><td style="padding:6px 8px;"><strong>hg002_mat vs hs1</strong> (23 chr, z19)</td><td style="padding:6px 8px;">30.76 MiB</td><td style="padding:6px 8px;"><strong>12.96 MiB</strong> (56.14&times;)</td><td style="padding:6px 8px;color:#1b5e46;"><strong>&minus;57.9%</strong></td><td style="padding:6px 8px;">6.42 s</td></tr>
+      <tr style="border-bottom:1px solid #ece7da;"><td style="padding:6px 8px;"><strong>hg002_pat vs hs1</strong> (23Y, z19*)</td><td style="padding:6px 8px;">50.44 MiB (17.81 s)</td><td style="padding:6px 8px;"><strong>12.90 MiB</strong> (54.48&times;)</td><td style="padding:6px 8px;color:#1b5e46;"><strong>&minus;74.4%</strong></td><td style="padding:6px 8px;">7.04 s (2.53&times; faster)</td></tr>
+      <tr><td style="padding:6px 8px;"><strong>F3M1 4-genome bundle</strong> (z19 root)</td><td style="padding:6px 8px;">701.44 MiB (2 genomes!)</td><td style="padding:6px 8px;"><strong>698.47 MiB</strong> (4 genomes)</td><td style="padding:6px 8px;color:#1b5e46;"><strong>4/4 0/1/2-hop SHA OK</strong></td><td style="padding:6px 8px;">5.06&ndash;6.31 s Py decode</td></tr>
+    </tbody>
+  </table>
+  <ul style="margin:0;padding-left:18px;font-size:12.5px;color:#3d4d42;line-height:1.55;">
+    <li><strong>RTX 3090 150 bp read-map (chr22, 100K real + 10K decoys):</strong> <strong>54.3&ndash;58.3M reads/s</strong> kernel, <strong>97.8% recall</strong> (92.5% exact pos) @ 1.0% error, <strong>0/10,000 decoy FP</strong> (100.00% precision).</li>
+    <li><strong>Cycle 21 neural ceiling (leave-half-out 1 Mbp CV):</strong> 192-context 3-mer+CpG SNP prediction saves only <strong>0.064 bits/diff</strong> (<code>3.6 KB</code> on chr1, <code>&lt;30 KB</code> genome-wide), whereas residual literals compress to <strong>0.125 bpb (chrY)</strong>, <strong>0.455 bpb (chr9)</strong>, and <strong>0.917 bpb (chr22)</strong> under zstd-19.</li>
+    <li><strong>Cycle 22 full 33.70 Mbp GRCh38 chr22 &harr; panTro6 chr22 (stride=1 RTX 3090):</strong> <code>13.2 ms</code> build + <code>1.6 ms</code> align, <strong>97.66% cov</strong>, exact <code>CGM2-XOR</code> crossover (<code>20&ndash;35%</code>: <strong>1.438</strong> vs 2.215 bpb SUB), <code>CpG Ti/Tv = 3.28</code>, GC/CpG promoter-proxy <strong>+0.00380</strong> (<code>z = +3.449</code>, <code>p = 0.00050</code>, 2,000 shifts; proxy/gBGC caveat noted).</li>
+    <li style="color:#6d7b72;">*Honest note: T2T-CHM13v2.0 and T2T-HG002v1.1 share the same HG002 chrY assembly (~3 KB Y delta). Excluding chrY, 22 independent autosomes compress to 12.90 MiB (0.0374 bpb, 53.4&times;).</li>
+  </ul>
+</section>
+<footer>Clover Botanical Light Explorer · Self-contained offline report · Zero external dependencies · All hashes verified SHA-256 lossless</footer>
+</div>
+<script>
+const D = {"panel6":[{"shared":357177,"shared_pct":43.8,"star":6.52,"save_pct":11.9,"chrom":"chr1","ch_002":5.75,"split":6.21,"ch_hs1":5.76},{"shared":182708,"shared_pct":42.8,"star":13.85,"save_pct":13.3,"chrom":"chr9","ch_002":12.01,"split":13.69,"ch_hs1":12.37},{"shared":188721,"shared_pct":46.8,"star":7.02,"save_pct":33,"chrom":"chr13","ch_002":4.7,"split":6.83,"ch_hs1":5.25},{"shared":141928,"shared_pct":47.8,"star":8.32,"save_pct":32.6,"chrom":"chr15","ch_002":5.61,"split":8.2,"ch_hs1":6.17},{"shared":71268,"shared_pct":44.0,"star":4.85,"save_pct":32,"chrom":"chr22","ch_002":3.3,"split":4.81,"ch_hs1":3.63},{"shared":182178,"shared_pct":44.8,"star":2.09,"save_pct":8.1,"chrom":"chrX","ch_002":1.92,"split":1.95,"ch_hs1":1.92}],"bench":[{"label":"Raw .2bit (hs1 alone)","sec":0,"kind":"base","bpb":2,"mib":743.22,"ratio":1},{"label":"zstd -19 (hs1.fa, no-ref)","sec":323.16,"kind":"noref","bpb":1.8902,"mib":702.42,"ratio":1.06},{"label":"F3C1-v2 raw (varints)","sec":317.45,"kind":"ours","bpb":0.1485,"mib":55.2,"ratio":13.46},{"label":"AGC v3.2.5 -k 17 (marginal)","sec":65.84,"kind":"agc","bpb":0.1145,"mib":42.54,"ratio":17.47},{"label":"AGC v3.2.5 default / -a","sec":66.29,"kind":"agc","bpb":0.1043,"mib":38.77,"ratio":19.17},{"label":"F3C1-v2 + zstd -19","sec":322.6,"kind":"win","bpb":0.077,"mib":28.61,"ratio":25.98},{"label":"F3C1-v2 + xz -6","sec":322.8,"kind":"win","bpb":0.0746,"mib":27.71,"ratio":26.82}],"chrom24":[{"chrom":"chr1","m":26,"mib":3.39,"self":0.14,"unm":0.32,"bpb":0.1145,"diff_kb":-6.8,"rc":3.67,"ratio":17.47,"fwd":95.88},{"chrom":"chr2","m":12,"mib":2.06,"self":0.01,"unm":0.07,"bpb":0.0713,"diff_kb":-0.6,"rc":1.32,"ratio":28.06,"fwd":98.60},{"chrom":"chr3","m":26,"mib":2.1,"self":0.12,"unm":0.25,"bpb":0.0877,"diff_kb":-6.3,"rc":2.78,"ratio":22.81,"fwd":96.84},{"chrom":"chr4","m":17,"mib":1.98,"self":0.03,"unm":0.12,"bpb":0.0859,"diff_kb":-0.8,"rc":1.36,"ratio":23.27,"fwd":98.48},{"chrom":"chr5","m":26,"mib":1.79,"self":0.07,"unm":0.09,"bpb":0.0824,"diff_kb":-2.4,"rc":1.66,"ratio":24.26,"fwd":98.18},{"chrom":"chr6","m":12,"mib":1.55,"self":0.01,"unm":0.11,"bpb":0.0757,"diff_kb":-0.9,"rc":0.40,"ratio":26.43,"fwd":99.48},{"chrom":"chr7","m":20,"mib":1.65,"self":0.09,"unm":0.17,"bpb":0.0865,"diff_kb":-1.4,"rc":1.63,"ratio":23.13,"fwd":98.10},{"chrom":"chr8","m":8,"mib":1.2,"self":0.01,"unm":0.07,"bpb":0.0688,"diff_kb":-0.5,"rc":3.81,"ratio":29.07,"fwd":96.12},{"chrom":"chr9","m":31,"mib":7.72,"self":4.40,"unm":0.69,"bpb":0.4302,"diff_kb":-280.7,"rc":11.75,"ratio":4.65,"fwd":83.16},{"chrom":"chr10","m":21,"mib":1.42,"self":0.07,"unm":0.11,"bpb":0.0883,"diff_kb":-1.6,"rc":0.83,"ratio":22.65,"fwd":99.00},{"chrom":"chr11","m":12,"mib":1.29,"self":0.01,"unm":0.15,"bpb":0.0802,"diff_kb":-0.4,"rc":0.76,"ratio":24.93,"fwd":99.08},{"chrom":"chr12","m":10,"mib":1.25,"self":0.01,"unm":0.08,"bpb":0.0790,"diff_kb":-0.4,"rc":2.32,"ratio":25.33,"fwd":97.58},{"chrom":"chr13","m":31,"mib":3.99,"self":6.47,"unm":5.12,"bpb":0.2950,"diff_kb":-447,"rc":3.40,"ratio":6.78,"fwd":85.01},{"chrom":"chr14","m":32,"mib":2.98,"self":1.41,"unm":4.73,"bpb":0.2474,"diff_kb":-65.3,"rc":4.94,"ratio":8.08,"fwd":88.92},{"chrom":"chr15","m":32,"mib":4.49,"self":4.31,"unm":7.20,"bpb":0.3778,"diff_kb":-24.5,"rc":6.75,"ratio":5.29,"fwd":81.74},{"chrom":"chr16","m":16,"mib":1.75,"self":0.03,"unm":0.28,"bpb":0.1527,"diff_kb":-1.5,"rc":16.46,"ratio":13.10,"fwd":83.23},{"chrom":"chr17","m":29,"mib":1.37,"self":0.22,"unm":0.22,"bpb":0.1359,"diff_kb":-3.4,"rc":1.67,"ratio":14.71,"fwd":97.89},{"chrom":"chr18","m":6,"mib":0.87,"self":0.01,"unm":0.10,"bpb":0.0902,"diff_kb":-0.5,"rc":0.42,"ratio":22.17,"fwd":99.47},{"chrom":"chr19","m":18,"mib":1.11,"self":0.09,"unm":0.22,"bpb":0.1505,"diff_kb":-1.4,"rc":1.13,"ratio":13.29,"fwd":98.56},{"chrom":"chr20","m":24,"mib":0.97,"self":0.33,"unm":0.48,"bpb":0.1234,"diff_kb":-4.2,"rc":3.10,"ratio":16.20,"fwd":96.09},{"chrom":"chr21","m":30,"mib":1.69,"self":4.02,"unm":3.39,"bpb":0.3138,"diff_kb":-88.3,"rc":6.57,"ratio":6.37,"fwd":86.03},{"chrom":"chr22","m":28,"mib":2.71,"self":3.59,"unm":5.12,"bpb":0.4433,"diff_kb":-109.2,"rc":15.06,"ratio":4.51,"fwd":76.23},{"chrom":"chrX","m":0,"mib":1.04,"self":0.0,"unm":0.09,"bpb":0.0565,"diff_kb":-0.4,"rc":2.19,"ratio":35.40,"fwd":97.73},{"chrom":"chrY","m":26,"mib":4.8,"self":17.46,"unm":3.41,"bpb":0.6445,"diff_kb":-1675,"rc":9.19,"ratio":3.10,"fwd":69.94}],"mt10":[{"z2h":0.946,"species":"Macaca mulatta","hom_s2":89.7,"hom_s0":77.3,"raw":4142,"ti":66.2,"bpb":1.4846,"bytes":3074,"lit":17.2,"xor":77.3,"sub":5.4},{"z2h":0.770,"species":"Hylobates lar","hom_s2":90.4,"hom_s0":88.1,"raw":4118,"ti":73.7,"bpb":1.5066,"bytes":3102,"lit":32.2,"xor":59.0,"sub":8.9},{"z2h":1.169,"species":"Mus musculus","hom_s2":76.9,"hom_s0":50.7,"raw":4075,"ti":46.7,"bpb":1.6615,"bytes":3385,"lit":19.6,"xor":80.4,"sub":0.0},{"z2h":1.103,"species":"Bos taurus","hom_s2":81.4,"hom_s0":59.2,"raw":4085,"ti":51.0,"bpb":1.6286,"bytes":3326,"lit":20.9,"xor":77.2,"sub":1.8},{"z2h":0.749,"species":"Pongo pygmaeus","hom_s2":93.4,"hom_s0":89.3,"raw":4098,"ti":76.3,"bpb":1.521,"bytes":3116,"lit":35.2,"xor":59.4,"sub":5.4},{"z2h":0.364,"species":"Pan troglodytes","hom_s2":77.5,"hom_s0":74.6,"raw":4139,"ti":75.4,"bpb":0.9105,"bytes":1884,"lit":27.8,"xor":0.0,"sub":72.2},{"z2h":0.478,"species":"Homo neanderthalensis","hom_s2":91.3,"hom_s0":90.4,"raw":4142,"ti":87.5,"bpb":1.1393,"bytes":2359,"lit":24.0,"xor":4.0,"sub":72.0},{"z2h":0.727,"species":"Pongo abelii","hom_s2":94.2,"hom_s0":91.8,"raw":4125,"ti":77.9,"bpb":1.3649,"bytes":2815,"lit":17.2,"xor":74.3,"sub":8.5},{"z2h":0.570,"species":"Gorilla gorilla","hom_s2":87.4,"hom_s0":84.8,"raw":4103,"ti":83.7,"bpb":1.1694,"bytes":2399,"lit":20.8,"xor":1.2,"sub":78.0}],"reg7":[{"pwr":true,"diff":-0.0011,"nB":276,"z":-0.3348,"locus":"hbb","p":0.757121,"role":"discovery","nT":83},{"pwr":false,"diff":0.001517,"nB":123,"z":0.2057,"locus":"zrs","p":0.723138,"role":"replication","nT":17},{"pwr":true,"diff":0.003085,"nB":170,"z":0.6342,"locus":"myc8q24","p":0.495752,"role":"replication","nT":48},{"pwr":true,"diff":0.007512,"nB":295,"z":1.2342,"locus":"sox9","p":0.230385,"role":"replication","nT":121},{"pwr":true,"diff":-0.001565,"nB":64,"z":-0.9854,"locus":"gapdh","p":0.274863,"role":"replication","nT":123},{"pwr":false,"diff":0.0,"nB":6,"z":0.0,"locus":"igf2h19","p":1.0,"role":"replication","nT":0},{"pwr":false,"diff":0.004671,"nB":418,"z":0.1848,"locus":"desert13","p":0.912044,"role":"replication","nT":5}]};
+document.querySelectorAll('.tab').forEach(b => b.addEventListener('click', () => {
+  document.querySelectorAll('.tab').forEach(x => x.classList.remove('active'));
+  document.querySelectorAll('.panel').forEach(x => x.classList.remove('active'));
+  b.classList.add('active');
+  document.getElementById('p-' + b.dataset.t).classList.add('active');
+}));
+
+// 1. Bench
+const tb = document.getElementById('tbl-bench');
+tb.innerHTML = '<tr><th>Method</th><th class="num">MiB</th><th class="num">bits/bp</th><th class="num">Ratio</th><th class="num">Time (s)</th><th>Relative Size (vs 55.20 MiB)</th></tr>' +
+  D.bench.map(r => {
+    const w = Math.min(100, (r.mib / 60) * 100);
+    const col = r.kind === 'win' ? '#1b5e46' : r.kind === 'agc' ? '#c89423' : r.kind === 'ours' ? '#5c8a72' : '#d2d7ce';
+    const badge = r.kind === 'win' ? ' <span class="pill pill-win">smaller</span>' : '';
+    const bar = r.mib > 100 ? '<span class="pill pill-gold">off-scale ('+r.mib+' MiB)</span>' : '<div class="bar-bg"><div style="width:'+w+'%;background:'+col+';height:100%"></div></div>';
+    return '<tr><td><strong>'+r.label+'</strong>'+badge+'</td><td class="num">'+r.mib.toFixed(2)+'</td><td class="num">'+r.bpb.toFixed(4)+'</td><td class="num">'+r.ratio.toFixed(2)+'×</td><td class="num">'+(r.sec?r.sec.toFixed(1):'—')+'</td><td>'+bar+'</td></tr>';
+  }).join('');
+
+// 2. Panel6
+const tp = document.getElementById('tbl-p6');
+tp.innerHTML = '<tr><th>Chrom</th><th class="num">Shared Alt</th><th class="num">Star MiB</th><th class="num">Split MiB</th><th class="num">Chain hs1</th><th class="num">Chain HG002</th><th class="num">vs Star</th></tr>' +
+  D.panel6.map(r => '<tr><td><strong>'+r.chrom+'</strong></td><td class="num">'+r.shared.toLocaleString()+' ('+r.shared_pct+'%)</td><td class="num">'+r.star.toFixed(2)+'</td><td class="num">'+r.split.toFixed(2)+'</td><td class="num">'+r.ch_hs1.toFixed(2)+'</td><td class="num"><strong>'+r.ch_002.toFixed(2)+'</strong></td><td class="num"><span class="pill pill-win">-'+r.save_pct+'%</span></td></tr>').join('') +
+  '<tr><td><strong>TOTAL (6)</strong></td><td class="num"><strong>1,123,980 (44.8%)</strong></td><td class="num"><strong>42.64</strong></td><td class="num"><strong>41.69</strong></td><td class="num"><strong>35.10</strong></td><td class="num"><strong>33.28</strong></td><td class="num"><span class="pill pill-win">-22.0%</span></td></tr>';
+
+// 3. 24-chrom
+const tc = document.getElementById('tbl-c24');
+tc.innerHTML = '<tr><th>Chrom</th><th class="num">MiB</th><th class="num">bpb</th><th class="num">Ratio</th><th class="num">Self %</th><th class="num">m</th><th class="num">vs C10 (KB)</th><th>Coverage</th></tr>' +
+  D.chrom24.map(r => '<tr><td><strong>'+r.chrom+'</strong></td><td class="num">'+r.mib.toFixed(2)+'</td><td class="num">'+r.bpb.toFixed(4)+'</td><td class="num">'+r.ratio.toFixed(2)+'×</td><td class="num">'+r.self.toFixed(2)+'</td><td class="num">'+r.m+'</td><td class="num">'+r.diff_kb.toFixed(1)+'</td><td><div class="bar-bg"><div class="seg-fwd" style="width:'+r.fwd+'%"></div><div class="seg-rc" style="width:'+r.rc+'%"></div><div class="seg-self" style="width:'+r.self+'%"></div><div class="seg-unm" style="width:'+Math.max(0,r.unm)+'%"></div></div></td></tr>').join('');
+
+// 4. mt10
+const tm = document.getElementById('tbl-mt');
+tm.innerHTML = '<tr><th>Species (vs Pan paniscus)</th><th class="num">Bytes / Raw</th><th class="num">bpb</th><th class="num">Hom S0→S2</th><th class="num">Z₂ H / ti%</th><th>SUB / XOR / LIT Split</th></tr>' +
+  D.mt10.map(r => '<tr><td><em>'+r.species+'</em></td><td class="num">'+r.bytes+' / '+r.raw+'</td><td class="num">'+r.bpb.toFixed(3)+'</td><td class="num">'+r.hom_s0+'%→<strong>'+r.hom_s2+'%</strong></td><td class="num">'+r.z2h+' / '+r.ti+'%</td><td><div class="bar-bg"><div class="seg-sub" style="width:'+r.sub+'%"></div><div class="seg-xor" style="width:'+r.xor+'%"></div><div class="seg-lit" style="width:'+r.lit+'%"></div></div></td></tr>').join('');
+
+// 5. Reg
+const tr = document.getElementById('tbl-reg');
+tr.innerHTML = '<tr><th>Locus</th><th>Role</th><th class="num">nReg / nBg</th><th class="num">Powered</th><th class="num">Exact Diff</th><th class="num">z</th><th class="num">p_two</th></tr>' +
+  D.reg7.map(r => '<tr><td><strong>'+r.locus+'</strong></td><td>'+r.role+'</td><td class="num">'+r.nT+' / '+r.nB+'</td><td class="num">'+(r.pwr?'Yes':'No')+'</td><td class="num">'+(r.diff>=0?'+':'')+r.diff.toFixed(4)+'</td><td class="num">'+(r.z>=0?'+':'')+r.z.toFixed(2)+'</td><td class="num">'+r.p.toFixed(4)+'</td></tr>').join('');
+</script>
+</body>
+</html>
