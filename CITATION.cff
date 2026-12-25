@@ -5,7 +5,7 @@ type: software
 authors:
   - name: "Santhosh N"
 repository-code: "https://github.com/santhoshsathish94/clover-dna"
-url: "https://github.com/santhoshsathish94/clover-dna"
+url: "https://cloverframework.com/dna/"
 license: MIT
 keywords:
   - bioinformatics

@@ -1,5 +1,7 @@
 # clover-dna (`clvdna`)
 
+**Interactive explorer:** [cloverframework.com/dna/](https://cloverframework.com/dna/) · **License:** MIT
+
 Fast, lossless, zero-dependency **C11 + optional CUDA** reference/graph DNA compressor and benchmark suite — compressing **4 whole human genomes into `698.47 MiB`**, **45–74% smaller** and **2.5–3.9× faster** than `AGC v3.2.5` on a single `24 GB` consumer GPU (`RTX 3090`), with **`70 / 70` exact `SHA-256` lossless verification**.
 
 > **Honest science first:** This repo credits existing production tools (`AGC`, `MBGC`, `NAF`, `HPRC`, `Minigraph-Cactus`, `Minimap2`) and documents **both** wins and honest limits — including where neural SNP coding hits a hard `< 30 KB` ceiling and where our benchmarks are single-chromosome prototypes.
