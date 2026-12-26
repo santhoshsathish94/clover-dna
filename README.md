@@ -30,6 +30,9 @@ Fast, lossless, zero-dependency **C11 + optional CUDA** reference/graph DNA comp
 3. **Adaptive `SUB → XOR` crossover scales cleanly to `33.7 Mbp` human–chimp `chr22`:**
    On `GRCh38 chr22 ↔ panTro6 chr22` (`src/clvdna_cross_gpu.c`, `13.2 ms` build + `1.6 ms` align, **`97.66%` cov**): sparse `SUB` wins at `0–10%` divergence, breaks even at `10–20%`, and table-free **`Z₂²` XOR** crushes both at `20–35%` (**`1.438`** vs `2.215 bpb` `SUB` / `2.00` raw). `GC/CpG`-rich promoter-proxy windows (`n = 24,260`) show `+0.00380` higher match (`z = +3.449`, `p = 0.00050`, `2,000` circular shifts; sequence-defined proxy caveat applies).
 
+**Bonus — Pure-C11 `2-bit` repeat/RC/fuzzy literal coder (`src/clvdna_rep2bit.c`, `make rep2bit`):**
+Targets the leftover literal bottleneck flagged above (`39/39` exact byte-for-byte lossless round-trips verified across `13` real `T2T-CHM13v2.0` + phage/viral sequences, `1–3 ms` decode, zero extra dependencies via `dlopen("libzstd.so.1")`). Beats raw byte-aligned `zstd -19` on: `hs1_chrY_hsat_dark_40M` (**`−16.6%`**, `16,396` vs `19,666 B`, **`4.8×` faster encode**), `MN908685.1` (**`−7.4%`**, `176 KB` DTR), `hs1_chr22_p_arm_dark_4M` (**`−6.7%`**), `hs1_chrX_euchromatin_50M` (**`−6.4%`**, RC + fuzzy `Alu`/`LINE-1`), and `hs1_chrY_euchromatin_10M` (**`−3.7%`**). On `hs1_chrX_centromere_59M`, it runs **`7×` faster (`25 ms` vs `173.6 ms`)** at `+2.9%` size; on non-repeat coding DNA it trails `zstd -19` by `+0.4–4.9%`, so production integration uses a `1-bit` `min(zstd, rep2bit)` MDL fallback. Full table: [`results/rep2bit/rep2bit_t2t_heldout.json`](results/rep2bit/rep2bit_t2t_heldout.json).
+
 **Bonus GPU throughput check (`src/clvdna_readmap_gpu.c`):** Single-chromosome `chr22` `150 bp` noisy read mapping (`100K` real + `10K` random decoys) runs at **`54.3–58.3M reads/s` kernel** (`44.0–46.4M` e2e), **`97.8%` recall** (`92.5%` exact pos) at `1.0%` error, **`0 / 10,000` decoy FPs (`100.00%` precision)**. *(Single-chrom ungapped benchmark, not a full-genome CIGAR aligner.)*
 
 ---
@@ -41,6 +44,7 @@ Zero external build libraries required — binaries load `libzstd.so.1`, `libcud
 ```bash
 make test          # Run 0B verification + result SHA-256 manifest + leak check (no genomes needed!)
 make cpu           # Build bin/clvdna_cpu (pure C11 + OpenMP + libzstd)
+make rep2bit       # Build bin/clvdna_rep2bit (pure C11 2-bit repeat+RC+fuzzy literal coder)
 make gpu           # Build bin/clvdna_gpu, bin/clvdna_readmap_gpu, bin/clvdna_cross_gpu (needs NVIDIA GPU)
 ```
 
@@ -55,6 +59,7 @@ clover-dna/
 ├── src/
 │   ├── clvdna_cpu.c           # Pure-C11 CPU compressor & random-access extractor (OpenMP + libzstd)
 │   ├── clvdna_gpu.c           # 24 GB GPU compressor (64 bp tiles + sticky diag + MDL trim + indel snap)
+│   ├── clvdna_rep2bit.c       # Pure-C11 2-bit repeat + RC + fuzzy 1-bp SNP literal coder (CLV2R1)
 │   ├── clvdna_bundle.py       # Self-contained multi-genome bundle with 0/1/2-hop SHA-256 extract
 │   ├── clvdna_vcf_audit.py    # VCF v4.2 exporter + Ti/Tv + CpG + residual entropy audit
 │   ├── clvdna_readmap_gpu.c   # chr22 150 bp noisy read-mapping GPU benchmark
