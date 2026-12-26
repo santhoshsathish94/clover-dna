@@ -14,6 +14,8 @@ import hashlib
 from pathlib import Path
 import py_compile
 import re
+import shutil
+import subprocess
 import sys
 import tempfile
 
@@ -112,11 +114,34 @@ def test_hygiene_and_zero_leaks() -> None:
     print(f"[PASS] hygiene & zero-leak gate: {checked}/{checked} files clean (LF, no BOM, 0 leaks)")
 
 
+def test_rep2bit_selftest() -> None:
+    src = ROOT / "src" / "clvdna_rep2bit.c"
+    assert src.exists(), f"Missing {src}"
+    cc = shutil.which("gcc") or shutil.which("cc")
+    if not cc:
+        print("[SKIP] clvdna_rep2bit selftest: no C compiler found on PATH")
+        return
+    with tempfile.TemporaryDirectory(prefix="clvdna_rep2bit_") as td:
+        exe = Path(td) / "clvdna_rep2bit"
+        subprocess.run(
+            [cc, "-std=c11", "-O2", "-Wall", "-Wextra", "-Werror", str(src), "-ldl", "-o", str(exe)],
+            check=True,
+        )
+        res = subprocess.run([str(exe), "selftest"], capture_output=True, text=True)
+        if res.returncode != 0 and "libzstd.so.1 not found" in (res.stderr or ""):
+            print("[SKIP] clvdna_rep2bit selftest: libzstd.so.1 not installed")
+            return
+        assert res.returncode == 0, f"selftest failed ({res.returncode}): {res.stdout} {res.stderr}"
+        assert "SELFTEST_OK" in res.stdout, f"unexpected selftest output: {res.stdout}"
+    print("[PASS] clvdna_rep2bit: -Werror build + selftest (3 round-trips + 9 malformed rejects + empty)")
+
+
 def main() -> int:
     test_py_compile()
     test_bundle_conservation_and_guards()
     test_result_manifests()
     test_hygiene_and_zero_leaks()
+    test_rep2bit_selftest()
     print("ALL_CLVDNA_0B_GATES_PASS")
     return 0
 
