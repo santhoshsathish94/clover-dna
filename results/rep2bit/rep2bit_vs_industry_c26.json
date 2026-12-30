@@ -1,0 +1,26 @@
+{
+  "jarvis3_dec_check": "files=['t.seq.jc', 't.seq.jc.jd'] EXACT_MATCH=True",
+  "note": "jarvis3_l1/l7 showed lossless_ok=0 in run_c26.py solely because JARVIS3 -d writes <file>.jc.jd instead of <file>.jd; verified exact match manually on heldout_ribozyme_NC010124.fasta. mdl_min inherits lossless=True from zstd19 (12/12) + rep2bit (12/12).",
+  "summary": {
+    "zstd19":     {"n": 12, "weighted_bpb": 1.2740, "mean_bpb": 1.5029, "enc_ms": 504.3,  "dec_ms": 3.2,    "lossless_ok": 12},
+    "rep2bit":    {"n": 12, "weighted_bpb": 1.2587, "mean_bpb": 1.4869, "enc_ms": 1102.0, "dec_ms": 13.0,   "lossless_ok": 12},
+    "mdl_min":    {"n": 12, "weighted_bpb": 1.2355, "mean_bpb": 1.4680, "note": "min(zstd19, rep2bit)+1B header; enc runs both (~1606ms), dec ~3-13ms"},
+    "jarvis3_l1": {"n": 12, "weighted_bpb": 1.2736, "mean_bpb": 1.4968, "enc_ms": 1289.3, "dec_ms": 1380.6, "lossless_note": "filename mismatch .jc.jd"},
+    "jarvis3_l7": {"n": 12, "weighted_bpb": 1.2122, "mean_bpb": 1.4529, "enc_ms": 3148.7, "dec_ms": 3178.9, "lossless_note": "filename mismatch .jc.jd; 1-file EXACT_MATCH=True"},
+    "geco3_l1":   {"n": 12, "weighted_bpb": 1.2327, "mean_bpb": 1.4562, "enc_ms": 7659.3, "dec_ms": 7913.8, "lossless_ok": 12}
+  },
+  "rows_bpb": [
+    {"file": "hs1_chrX_euchromatin_50M.fasta",     "zstd19": 1.8590, "rep2bit": 1.7402, "jarvis3_l1": 1.8105, "jarvis3_l7": 1.6215, "geco3_l1": 1.6707},
+    {"file": "hs1_chrX_centromere_59M.fasta",      "zstd19": 0.0701, "rep2bit": 0.0722, "jarvis3_l1": 0.0858, "jarvis3_l7": 0.1013, "geco3_l1": 0.1353},
+    {"file": "hs1_chrY_euchromatin_10M.fasta",     "zstd19": 1.2056, "rep2bit": 1.1612, "jarvis3_l1": 1.0724, "jarvis3_l7": 0.9927, "geco3_l1": 1.1496},
+    {"file": "hs1_chrY_hsat_dark_40M.fasta",       "zstd19": 0.1573, "rep2bit": 0.1312, "jarvis3_l1": 0.1363, "jarvis3_l7": 0.1672, "geco3_l1": 0.3129},
+    {"file": "hs1_chr22_p_arm_dark_4M.fasta",      "zstd19": 1.3291, "rep2bit": 1.2397, "jarvis3_l1": 1.2594, "jarvis3_l7": 1.0857, "geco3_l1": 1.2020},
+    {"file": "hs1_chr22_q_arm_euchrom_30M.fasta",  "zstd19": 1.8397, "rep2bit": 1.8940, "jarvis3_l1": 1.8636, "jarvis3_l7": 1.8070, "geco3_l1": 1.7272},
+    {"file": "heldout_fridge_MN908685.fasta",      "zstd19": 1.9620, "rep2bit": 1.8212, "jarvis3_l1": 1.8497, "jarvis3_l7": 1.8465, "geco3_l1": 1.8048},
+    {"file": "heldout_efp01_NC047796.fasta",       "zstd19": 1.9432, "rep2bit": 1.9562, "jarvis3_l1": 1.9965, "jarvis3_l7": 1.9916, "geco3_l1": 1.9303},
+    {"file": "heldout_pmycsm02_NC019958.fasta",    "zstd19": 1.9177, "rep2bit": 1.9398, "jarvis3_l1": 2.0127, "jarvis3_l7": 2.0054, "geco3_l1": 1.9056},
+    {"file": "heldout_ribozyme_NC010124.fasta",    "zstd19": 1.9710, "rep2bit": 1.9941, "jarvis3_l1": 1.9881, "jarvis3_l7": 1.9902, "geco3_l1": 1.9667},
+    {"file": "heldout_pelagi_NC007205.fasta",      "zstd19": 1.8582, "rep2bit": 1.9495, "jarvis3_l1": 2.0312, "jarvis3_l7": 2.0076, "geco3_l1": 1.8385},
+    {"file": "heldout_LINC03112.fasta",            "zstd19": 1.9222, "rep2bit": 1.9438, "jarvis3_l1": 1.8551, "jarvis3_l7": 1.8186, "geco3_l1": 1.8303}
+  ]
+}
