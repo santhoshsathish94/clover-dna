@@ -661,24 +661,31 @@ static int run_selftest(void) {
         }
         free_archive(&a);
     }
-    /* 1b. MDL selector: picks rep2bit on repetitive DNA & FLAG_RAW_ZSTD on pure random DNA */
+    /* 1b. MDL selector: picks rep2bit on repetitive DNA (171-bp mod-4-shifted repeat!) & FLAG_RAW_ZSTD on random DNA */
     int rejects = 0;
-    uint8_t *rseq = (uint8_t *)malloc(n);
-    if (!rseq) { free(seq); return 1; }
+    const uint32_t mn = 16384;
+    uint8_t *mseq = (uint8_t *)malloc(mn);
+    uint8_t *rseq = (uint8_t *)malloc(mn);
+    if (!mseq || !rseq) { free(mseq); free(rseq); free(seq); return 1; }
     uint32_t rs = 987654321u;
-    for (uint32_t i = 0; i < n; i++) { rs = rs * 1664525u + 1013904223u; rseq[i] = (uint8_t)((rs >> 30) & 3u); }
+    for (uint32_t i = 0; i < mn; i++) { rs = rs * 1664525u + 1013904223u; rseq[i] = (uint8_t)((rs >> 30) & 3u); }
+    for (uint32_t i = 0; i < 171; i++) mseq[i] = rseq[i];
+    for (uint32_t i = 171; i < mn; i++) mseq[i] = mseq[i - 171];
+    mseq[2000] ^= 1; mseq[6000] ^= 2; /* 1-bp SNPs */
     int fb_rep = -1, fb_rnd = -1;
-    rep_archive_t m_rep = encode_mdl2bit(seq, n, 1, 1, 6, &fb_rep);
-    rep_archive_t m_rnd = encode_mdl2bit(rseq, n, 1, 1, 6, &fb_rnd);
+    rep_archive_t m_rep = encode_mdl2bit(mseq, mn, 1, 1, 6, &fb_rep);
+    rep_archive_t m_rnd = encode_mdl2bit(rseq, mn, 1, 1, 6, &fb_rnd);
     uint32_t mrn = 0, mzn = 0;
     uint8_t *d_mr = decode_rep2bit(m_rep.blob, m_rep.total_bytes, &mrn);
     uint8_t *d_mz = decode_rep2bit(m_rnd.blob, m_rnd.total_bytes, &mzn);
-    if (!d_mr || mrn != n || memcmp(d_mr, seq, n) != 0 || fb_rep != 0 ||
-        !d_mz || mzn != n || memcmp(d_mz, rseq, n) != 0 || fb_rnd != 1) {
-        fprintf(stderr, "SELFTEST FAIL mdl selector (fb_rep=%d fb_rnd=%d)\n", fb_rep, fb_rnd);
-        free(d_mr); free(d_mz); free_archive(&m_rep); free_archive(&m_rnd); free(rseq); free(seq); return 1;
+    if (!d_mr || mrn != mn || memcmp(d_mr, mseq, mn) != 0 || fb_rep != 0 ||
+        !d_mz || mzn != mn || memcmp(d_mz, rseq, mn) != 0 || fb_rnd != 1) {
+        fprintf(stderr, "SELFTEST FAIL mdl selector (fb_rep=%d fb_rnd=%d rep=%zu rnd=%zu)\n",
+                fb_rep, fb_rnd, m_rep.total_bytes, m_rnd.total_bytes);
+        free(d_mr); free(d_mz); free_archive(&m_rep); free_archive(&m_rnd); free(mseq); free(rseq); free(seq); return 1;
     }
     free(d_mr); free(d_mz);
+    free(mseq);
     /* Reject invalid FLAG_RAW_ZSTD combos */
     uint8_t bad_fb[64];
     memcpy(bad_fb, m_rnd.blob, 56);
