@@ -29,6 +29,9 @@
 #define HT_SIZE (1u << HT_BITS)
 #define MAX_DIST 16777215u  /* 16 Mbp window */
 #define MAX_SUBS 32
+#define FLAG_RC 1u
+#define FLAG_FUZZY 2u
+#define FLAG_RAW_ZSTD 4u /* 1-bit MDL fallback: raw 2-bit packed DNA compressed with zstd */
 
 /* ---- Dynamic libzstd loader (zero compile-time dependency) ---- */
 typedef size_t (*zstd_compress_fn)(void *, size_t, const void *, size_t, int);
@@ -413,15 +416,95 @@ static rep_archive_t encode_rep2bit(const uint8_t *seq, uint32_t n, int use_rc, 
     return arch;
 }
 
+/* 1-bit MDL fallback helper: packs raw 2-bit DNA into stream 4 (streams 0..3 empty). */
+static rep_archive_t encode_raw_zstd(const uint8_t *seq, uint32_t n, int zlevel) {
+    size_t pk_bytes = 0;
+    uint8_t *pk = pack_2bit(seq, n, &pk_bytes);
+    if (pk_bytes > MAX_STREAM_CAP) { fprintf(stderr, "stream exceeds cap\n"); free(pk); exit(1); }
+    rep_archive_t arch = {0};
+    arch.n_bases = n;
+    arch.s_raw[4] = (uint32_t)pk_bytes;
+    uint8_t *cbuf = NULL;
+    size_t cs = 0;
+    if (pk_bytes > 0) {
+        size_t cap = g_zstd_b(pk_bytes);
+        cbuf = (uint8_t *)malloc(cap);
+        if (!cbuf) { fprintf(stderr, "OOM\n"); free(pk); exit(1); }
+        cs = g_zstd_c(cbuf, cap, pk, pk_bytes, zlevel);
+        if (g_zstd_e(cs) || cs > UINT32_MAX) { fprintf(stderr, "zstd compress failed\n"); free(cbuf); free(pk); exit(1); }
+    }
+    free(pk);
+    arch.s_cmp[4] = (uint32_t)cs;
+    arch.total_bytes = 56u + cs;
+    arch.blob = (uint8_t *)malloc(arch.total_bytes);
+    if (!arch.blob) { fprintf(stderr, "OOM\n"); free(cbuf); exit(1); }
+    memcpy(arch.blob, "CLV2R1\0\0", 8);
+    write_u32_le(arch.blob + 8, FLAG_RAW_ZSTD);
+    write_u32_le(arch.blob + 12, n);
+    for (int s = 0; s < 5; s++) {
+        write_u32_le(arch.blob + 16 + s * 4, arch.s_raw[s]);
+        write_u32_le(arch.blob + 36 + s * 4, arch.s_cmp[s]);
+    }
+    if (cs > 0) memcpy(arch.blob + 56u, cbuf, cs);
+    free(cbuf);
+    return arch;
+}
+
+/* Real 1-bit MDL selector: picks strictly smaller archive between rep2bit and raw zstd. */
+static rep_archive_t encode_mdl2bit(const uint8_t *seq, uint32_t n, int use_rc, int use_fuzzy, int zlevel, int *used_fallback) {
+    rep_archive_t r = encode_rep2bit(seq, n, use_rc, use_fuzzy, zlevel);
+    rep_archive_t z = encode_raw_zstd(seq, n, zlevel);
+    if (z.total_bytes < r.total_bytes) {
+        free_archive(&r);
+        if (used_fallback) *used_fallback = 1;
+        return z;
+    }
+    free_archive(&z);
+    if (used_fallback) *used_fallback = 0;
+    return r;
+}
+
 /* Fully hardened decoder: returns NULL cleanly (zero crash, zero UB, zero leak) on ANY bad input! */
 static uint8_t *decode_rep2bit(const uint8_t *blob, size_t blob_len, uint32_t *out_n) {
     if (!blob || !out_n || blob_len < 56u || memcmp(blob, "CLV2R1\0\0", 8) != 0) return NULL;
     uint32_t flags = read_u32_le(blob + 8);
-    if (flags & ~3u) return NULL;
-    int use_rc = (int)(flags & 1u);
-    int use_fuzzy = (int)((flags >> 1) & 1u);
+    if (flags & ~(FLAG_RC | FLAG_FUZZY | FLAG_RAW_ZSTD)) return NULL;
+    if ((flags & FLAG_RAW_ZSTD) && (flags & (FLAG_RC | FLAG_FUZZY))) return NULL;
+    int use_rc = (int)(flags & FLAG_RC);
+    int use_fuzzy = (int)((flags & FLAG_FUZZY) != 0);
     uint32_t n = read_u32_le(blob + 12);
     if (n > MAX_BASES_CAP) return NULL;
+
+    /* Fast path: 1-bit MDL raw 2-bit packed DNA fallback */
+    if (flags == FLAG_RAW_ZSTD) {
+        for (int s = 0; s < 4; s++) {
+            if (read_u32_le(blob + 16 + s * 4) != 0 || read_u32_le(blob + 36 + s * 4) != 0) return NULL;
+        }
+        size_t need_pk = ((size_t)n + 3u) / 4u;
+        uint32_t r4 = read_u32_le(blob + 16 + 16);
+        uint32_t c4 = read_u32_le(blob + 36 + 16);
+        if ((size_t)r4 != need_pk || r4 > MAX_STREAM_CAP) return NULL;
+        if (r4 == 0) {
+            if (c4 != 0 || blob_len != 56u) return NULL;
+            uint8_t *empty_out = (uint8_t *)malloc(1);
+            if (!empty_out) return NULL;
+            *out_n = 0;
+            return empty_out;
+        }
+        if (c4 == 0 || c4 > blob_len - 56u || 56u + (size_t)c4 != blob_len) return NULL;
+        uint8_t *pk = (uint8_t *)malloc(r4);
+        if (!pk) return NULL;
+        size_t got = g_zstd_d(pk, r4, blob + 56u, c4);
+        if (g_zstd_e(got) || got != r4) { free(pk); return NULL; }
+        uint8_t *out_raw = (uint8_t *)malloc(n ? n : 1);
+        if (!out_raw) { free(pk); return NULL; }
+        for (uint32_t i = 0; i < n; i++) {
+            out_raw[i] = (uint8_t)((pk[i >> 2] >> (6u - ((i & 3u) << 1))) & 3u);
+        }
+        free(pk);
+        *out_n = n;
+        return out_raw;
+    }
 
     uint8_t *raw[5] = {0};
     uint32_t rlen[5] = {0};
@@ -578,6 +661,71 @@ static int run_selftest(void) {
         }
         free_archive(&a);
     }
+    /* 1b. MDL selector: picks rep2bit on repetitive DNA & FLAG_RAW_ZSTD on pure random DNA */
+    int rejects = 0;
+    uint8_t *rseq = (uint8_t *)malloc(n);
+    if (!rseq) { free(seq); return 1; }
+    uint32_t rs = 987654321u;
+    for (uint32_t i = 0; i < n; i++) { rs = rs * 1664525u + 1013904223u; rseq[i] = (uint8_t)((rs >> 30) & 3u); }
+    int fb_rep = -1, fb_rnd = -1;
+    rep_archive_t m_rep = encode_mdl2bit(seq, n, 1, 1, 6, &fb_rep);
+    rep_archive_t m_rnd = encode_mdl2bit(rseq, n, 1, 1, 6, &fb_rnd);
+    uint32_t mrn = 0, mzn = 0;
+    uint8_t *d_mr = decode_rep2bit(m_rep.blob, m_rep.total_bytes, &mrn);
+    uint8_t *d_mz = decode_rep2bit(m_rnd.blob, m_rnd.total_bytes, &mzn);
+    if (!d_mr || mrn != n || memcmp(d_mr, seq, n) != 0 || fb_rep != 0 ||
+        !d_mz || mzn != n || memcmp(d_mz, rseq, n) != 0 || fb_rnd != 1) {
+        fprintf(stderr, "SELFTEST FAIL mdl selector (fb_rep=%d fb_rnd=%d)\n", fb_rep, fb_rnd);
+        free(d_mr); free(d_mz); free_archive(&m_rep); free_archive(&m_rnd); free(rseq); free(seq); return 1;
+    }
+    free(d_mr); free(d_mz);
+    /* Reject invalid FLAG_RAW_ZSTD combos */
+    uint8_t bad_fb[64];
+    memcpy(bad_fb, m_rnd.blob, 56);
+    write_u32_le(bad_fb + 8, FLAG_RAW_ZSTD | FLAG_RC);
+    if (decode_rep2bit(bad_fb, 56, &mrn) != NULL) { free_archive(&m_rep); free_archive(&m_rnd); free(rseq); free(seq); return 1; }
+    rejects++;
+    write_u32_le(bad_fb + 8, FLAG_RAW_ZSTD | FLAG_FUZZY);
+    if (decode_rep2bit(bad_fb, 56, &mrn) != NULL) { free_archive(&m_rep); free_archive(&m_rnd); free(rseq); free(seq); return 1; }
+    rejects++;
+    write_u32_le(bad_fb + 8, FLAG_RAW_ZSTD);
+    write_u32_le(bad_fb + 16, 1); /* nonzero s_raw[0] */
+    if (decode_rep2bit(bad_fb, 56, &mrn) != NULL) { free_archive(&m_rep); free_archive(&m_rnd); free(rseq); free(seq); return 1; }
+    rejects++;
+    write_u32_le(bad_fb + 16, 0);
+    write_u32_le(bad_fb + 36, 1); /* nonzero s_cmp[0] */
+    if (decode_rep2bit(bad_fb, 56, &mrn) != NULL) { free_archive(&m_rep); free_archive(&m_rnd); free(rseq); free(seq); return 1; }
+    rejects++;
+    write_u32_le(bad_fb + 36, 0);
+    write_u32_le(bad_fb + 16 + 16, 1); /* s_raw[4] != (n+3)/4 */
+    if (decode_rep2bit(bad_fb, 56, &mrn) != NULL) { free_archive(&m_rep); free_archive(&m_rnd); free(rseq); free(seq); return 1; }
+    rejects++;
+    /* Valid empty FLAG_RAW_ZSTD archive + encoder-generated empty MDL round-trip */
+    memset(bad_fb, 0, 56);
+    memcpy(bad_fb, "CLV2R1\0\0", 8);
+    write_u32_le(bad_fb + 8, FLAG_RAW_ZSTD);
+    uint8_t *ef = decode_rep2bit(bad_fb, 56, &mrn);
+    if (!ef || mrn != 0) { free(ef); free_archive(&m_rep); free_archive(&m_rnd); free(rseq); free(seq); return 1; }
+    free(ef);
+    int fb_empty = -1;
+    rep_archive_t m_empty = encode_mdl2bit(NULL, 0, 1, 1, 6, &fb_empty);
+    uint8_t *d_em = decode_rep2bit(m_empty.blob, m_empty.total_bytes, &mrn);
+    if (!d_em || mrn != 0) { free(d_em); free_archive(&m_empty); free_archive(&m_rep); free_archive(&m_rnd); free(rseq); free(seq); return 1; }
+    free(d_em);
+    free_archive(&m_empty);
+    /* Truncated & trailing-garbage FLAG_RAW_ZSTD */
+    if (decode_rep2bit(m_rnd.blob, m_rnd.total_bytes - 1, &mrn) != NULL) { free_archive(&m_rep); free_archive(&m_rnd); free(rseq); free(seq); return 1; }
+    rejects++;
+    uint8_t *rnd_pad = (uint8_t *)malloc(m_rnd.total_bytes + 1);
+    if (!rnd_pad) { free_archive(&m_rep); free_archive(&m_rnd); free(rseq); free(seq); return 1; }
+    memcpy(rnd_pad, m_rnd.blob, m_rnd.total_bytes);
+    rnd_pad[m_rnd.total_bytes] = 0xAA;
+    if (decode_rep2bit(rnd_pad, m_rnd.total_bytes + 1, &mrn) != NULL) { free(rnd_pad); free_archive(&m_rep); free_archive(&m_rnd); free(rseq); free(seq); return 1; }
+    rejects++;
+    free(rnd_pad);
+    free_archive(&m_rep);
+    free_archive(&m_rnd);
+    free(rseq);
     free(seq);
 
     /* 2. Reject crafted bad headers & corrupted streams cleanly (zero crash, zero leak!) */
@@ -588,19 +736,24 @@ static int run_selftest(void) {
     /* cl = 0xFFFFFFFF OOB read */
     write_u32_le(bad + 12, 16); write_u32_le(bad + 16, 4); write_u32_le(bad + 36, 0xFFFFFFFFu);
     if (decode_rep2bit(bad, 56, &dn) != NULL) return 1;
+    rejects++;
     /* rlen = 0xFFFFFFFF DoS */
     write_u32_le(bad + 16, 0xFFFFFFFFu); write_u32_le(bad + 36, 1);
     if (decode_rep2bit(bad, 56, &dn) != NULL) return 1;
+    rejects++;
     /* bad flags */
     write_u32_le(bad + 8, 8); write_u32_le(bad + 16, 0); write_u32_le(bad + 36, 0);
     if (decode_rep2bit(bad, 56, &dn) != NULL) return 1;
+    rejects++;
     /* malformed 5-byte varint with shift UB */
     uint8_t badv[6] = {0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0x01};
     size_t vp = 0; uint32_t vo = 0;
     if (read_var_checked(badv, sizeof(badv), &vp, &vo) == 0) return 1;
+    rejects++;
     /* truncated varint */
     uint8_t trv[2] = {0x80, 0x80}; vp = 0;
     if (read_var_checked(trv, sizeof(trv), &vp, &vo) == 0) return 1;
+    rejects++;
     /* helper: craft valid zstd-compressed bad ops */
     uint8_t ops_bad_op[1] = {99}, lens_1[1] = {10}, dist_0[1] = {0};
     uint8_t c0[64], c1[64], c2[64];
@@ -612,6 +765,7 @@ static int run_selftest(void) {
     write_u32_le(pkt + 36, (uint32_t)z0); write_u32_le(pkt + 40, (uint32_t)z1);
     memcpy(pkt + 56, c0, z0); memcpy(pkt + 56 + z0, c1, z1);
     if (decode_rep2bit(pkt, 56 + z0 + z1, &dn) != NULL) return 1;
+    rejects++;
     /* dist == 0 on OP_FWD */
     uint8_t ops_fwd[1] = {OP_FWD};
     z0 = g_zstd_c(c0, sizeof(c0), ops_fwd, 1, 1);
@@ -621,18 +775,20 @@ static int run_selftest(void) {
     write_u32_le(pkt + 36, (uint32_t)z0); write_u32_le(pkt + 40, (uint32_t)z1); write_u32_le(pkt + 44, (uint32_t)z2);
     memcpy(pkt + 56, c0, z0); memcpy(pkt + 56 + z0, c1, z1); memcpy(pkt + 56 + z0 + z1, c2, z2);
     if (decode_rep2bit(pkt, 56 + z0 + z1 + z2, &dn) != NULL) return 1;
+    rejects++;
     /* OP_RC when flags=0 */
     uint8_t ops_rc[1] = {OP_RC};
     z0 = g_zstd_c(c0, sizeof(c0), ops_rc, 1, 1);
     memcpy(pkt + 56, c0, z0); memcpy(pkt + 56 + z0, c1, z1); memcpy(pkt + 56 + z0 + z1, c2, z2);
     if (decode_rep2bit(pkt, 56 + z0 + z1 + z2, &dn) != NULL) return 1;
+    rejects++;
     /* Empty n=0 valid archive */
     uint8_t empty[56]; memset(empty, 0, sizeof(empty)); memcpy(empty, "CLV2R1\0\0", 8);
     uint8_t *ed = decode_rep2bit(empty, 56, &dn);
     if (!ed || dn != 0) { free(ed); return 1; }
     free(ed);
 
-    printf("SELFTEST_OK (3/3 round-trips + 9/9 malformed rejects + empty)\n");
+    printf("SELFTEST_OK (5/5 round-trips incl. MDL + %d malformed rejects + 2 empty)\n", rejects);
     return 0;
 }
 
@@ -685,6 +841,22 @@ static void run_bench_file(const char *path, int zlevel) {
         free(dec);
         free_archive(&a);
     }
+    /* Real 1-bit MDL mode (chooses min(zstd, ex+rc+fz) automatically) */
+    int used_fb = 0;
+    double tm0 = now_ms();
+    rep_archive_t am = encode_mdl2bit(bases, (uint32_t)n, 1, 1, zlevel, &used_fb);
+    double tme = now_ms() - tm0;
+    uint32_t mdn = 0;
+    double tmd0 = now_ms();
+    uint8_t *mdec = decode_rep2bit(am.blob, am.total_bytes, &mdn);
+    double tmd = now_ms() - tmd0;
+    int mok = (mdec && mdn == n && memcmp(mdec, bases, n) == 0);
+    double mbpb = (double)am.total_bytes * 8.0 / (double)n;
+    double mpct = 100.0 * ((double)am.total_bytes - (double)z_sz) / (double)z_sz;
+    printf(" | mdl=%6zuB (%.4f, %+.1f%%, %.0f/%.0fms %s %s)", am.total_bytes, mbpb, mpct, tme, tmd, used_fb ? "FB" : "REP", mok ? "OK" : "FAIL");
+    if (!mok) { fprintf(stderr, "\nLOSSLESS VERIFY FAILED on %s (mdl)!\n", path); exit(2); }
+    free(mdec);
+    free_archive(&am);
     printf(" | WIN=%s\n", best_name);
     free(zdec); free(zbuf); free(pk); free(bases);
 }

@@ -132,8 +132,8 @@ def test_rep2bit_selftest() -> None:
             print("[SKIP] clvdna_rep2bit selftest: libzstd.so.1 not installed")
             return
         assert res.returncode == 0, f"selftest failed ({res.returncode}): {res.stdout} {res.stderr}"
-        assert "SELFTEST_OK" in res.stdout, f"unexpected selftest output: {res.stdout}"
-    print("[PASS] clvdna_rep2bit: -Werror build + selftest (3 round-trips + 9 malformed rejects + empty)")
+        assert "SELFTEST_OK" in res.stdout and "MDL" in res.stdout, f"unexpected selftest output: {res.stdout}"
+    print(f"[PASS] clvdna_rep2bit: -Werror build + {res.stdout.strip()}")
 
 
 def main() -> int:
