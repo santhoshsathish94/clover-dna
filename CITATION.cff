@@ -4,7 +4,7 @@ message: "If you use clover-dna code or benchmark findings, please cite this rep
 type: software
 authors:
   - name: "Santhosh N"
-repository-code: "https://github.com/santhoshsathish94/clover-dna"
+repository-code: "https://github.com/cloverone/clover-dna"
 url: "https://cloverframework.com/dna/"
 license: MIT
 keywords:

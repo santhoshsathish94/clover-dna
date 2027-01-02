@@ -9,7 +9,7 @@ Keep tone concise, humble, reproducible, and generous with credit to existing to
 
 > Hi team — huge thanks for `AGC`, it has been our reference standard throughout these experiments.
 >
-> We built a small zero-dependency C11 + optional CUDA prototype (`clover-dna`, MIT: `https://github.com/santhoshsathish94/clover-dna`) to test how much extra compression sits in (a) reverse-complement + self-master repeat decomposition, and (b) trimming `64 bp` tile-edge frame-shift overhangs right at indel boundaries.
+> We built a small zero-dependency C11 + optional CUDA prototype (`clover-dna`, MIT: `https://github.com/cloverone/clover-dna`) to test how much extra compression sits in (a) reverse-complement + self-master repeat decomposition, and (b) trimming `64 bp` tile-edge frame-shift overhangs right at indel boundaries.
 >
 > On identical canonical `.2bit`-derived sequences (`SHA-256` verified on `70/70` chromosomes):
 > - **`hs1` vs `GRCh38`:** `21.39 MiB` (`zstd -19`, `8.67 s` warm on RTX 3090) vs `AGC v3.2.5` `38.77 MiB` (`−44.8%`)
@@ -24,7 +24,7 @@ Keep tone concise, humble, reproducible, and generous with credit to existing to
 ## 2. `r/bioinformatics` / BioStars
 **Title:** We ran a single `24 GB` consumer GPU (`C11 + NVRTC`) vs `AGC v3.2.5` on `GRCh38`/`CHM13`/`HG002` — and checking `Ti/Tv` cut file size another `19%`
 
-> Sharing a small, reproducible, MIT-licensed benchmark (`https://github.com/santhoshsathish94/clover-dna`) comparing lossless strand-aware delta compression against `AGC v3.2.5`:
+> Sharing a small, reproducible, MIT-licensed benchmark (`https://github.com/cloverone/clover-dna`) comparing lossless strand-aware delta compression against `AGC v3.2.5`:
 > - **4 whole human genomes in `698.47 MiB`** (`hg38 + hs1 + hg002_mat + hg002_pat`) — slightly smaller than `AGC`'s 2-genome bundle (`701.44 MiB`), all `70/70` chromosomes `SHA-256` verified.
 > - **The fun bug we caught:** our `v4` compressor looked great by size (`25.2 MiB`), until a `VCF` `Ti/Tv` sanity check printed **`1.17`** instead of **`~2.0`**. Turns out `64 bp` tiles ate `1–5 bp` indel edges as frame-shifted mismatches (`0.676 Ti/Tv`). Snapping cleanly to exact indel bases removed **`994,119`** fake SNPs, pushed `Ti/Tv` up to **`1.53`** (`chrX = 1.72`, clean interior **`2.11`**), and dropped sizes to **`21.39 MiB` (`hs1`) / `12.96 MiB` (`HG002_mat`) / `12.90 MiB` (`HG002_pat`)** in `6.4–8.7 s` on an RTX 3090.
 > - **Honest caveat:** `T2T-CHM13v2.0` and `T2T-HG002v1.1` share the same HG002 `chrY` assembly (~`3 KB` Y delta), and our `54–58M reads/s` `150 bp` read-mapping test is single-chromosome (`chr22`) ungapped only.
@@ -35,7 +35,7 @@ Keep tone concise, humble, reproducible, and generous with credit to existing to
 ## 3. Hacker News (`Show HN`)
 **Title:** `Show HN: clover-dna – 4 whole human genomes in 698 MiB (pure C11 + runtime CUDA, ~8s/genome)`
 
-> We built a zero-dependency C11 + `dlopen("libcuda/libnvrtc/libzstd")` genome compressor and reproducible benchmark suite (`https://github.com/santhoshsathish94/clover-dna`) comparing against `AGC v3.2.5`:
+> We built a zero-dependency C11 + `dlopen("libcuda/libnvrtc/libzstd")` genome compressor and reproducible benchmark suite (`https://github.com/cloverone/clover-dna`) comparing against `AGC v3.2.5`:
 > - `GRCh38 + CHM13v2.0 + HG002_mat + HG002_pat` -> **`698.47 MiB`** (`70/70` `SHA-256` exact)
 > - `6.4–8.7 s` per `3.1 Gbp` human genome on one `24 GB` RTX 3090 (`20.5 Gbp/s` align kernel)
 > - `54–58M reads/s` on single-chrom `chr22` `150 bp` noisy read mapping (`0/10K` decoy FPs)
@@ -52,4 +52,4 @@ Keep tone concise, humble, reproducible, and generous with credit to existing to
 >
 > Best lesson: checking `Ti/Tv` (`1.17` -> `1.53`, clean interior `2.11`) caught `994K` fake indel-edge SNPs and cut sizes another `15–19%` for free. And a 192-context neural SNP coder has `< 30 KB` headroom genome-wide — repeats (`chrY 0.125 bpb`) are where the megabytes live.
 >
-> Open-source MIT + full repro: `https://github.com/santhoshsathish94/clover-dna` #bioinformatics #pangenomics #T2T
+> Open-source MIT + full repro: `https://github.com/cloverone/clover-dna` #bioinformatics #pangenomics #T2T
