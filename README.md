@@ -48,7 +48,7 @@ Standalone prototype targeting the leftover repeat/HOR literal bottleneck flagge
 Zero external build libraries required — binaries load `libzstd.so.1`, `libcuda.so.1`, and `libnvrtc.so.12` dynamically at runtime via `dlopen`.
 
 ```bash
-make test          # Run 0B verification + result SHA-256 manifest + leak check (no genomes needed!)
+make test          # Run deterministic verification + result SHA-256 manifest + leak check (no genomes needed!)
 make cpu           # Build bin/clvdna_cpu (pure C11 + OpenMP + libzstd)
 make rep2bit       # Build bin/clvdna_rep2bit (pure C11 2-bit repeat+RC+fuzzy literal coder)
 make gpu           # Build bin/clvdna_gpu, bin/clvdna_readmap_gpu, bin/clvdna_cross_gpu (needs NVIDIA GPU)
